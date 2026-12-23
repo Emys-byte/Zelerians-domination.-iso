@@ -1,0 +1,20 @@
+name: Build PSP ISO
+on: [push, workflow_dispatch]
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container: pspdev/pspdev:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: apk add --no-cache make xorriso unzip
+      - run: |
+          unzip -o files.zip -d x
+          find x -name '*.zip' -exec unzip -o {} -d x/inner \;
+          cp "$(find x -name main.c | head -n 1)" main.c
+          cp "$(find x -name Makefile | head -n 1)" Makefile
+          sed -i 's/^PSP_EBOOT_TITLE.*/PSP_EBOOT_TITLE = ZELERIANS DOMINATION/' Makefile
+          make iso
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZeleriansDomination-ISO
+          path: ZeleriansDomination.iso
